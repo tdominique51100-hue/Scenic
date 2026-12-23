@@ -1,0 +1,21 @@
+## Interface: 120105
+## Title: optmiser|cff33ff99FPS|r
+## Notes: Mesure ton PC en jeu, choisit les meilleurs réglages graphiques et explique les freezes.
+## Version: 1.0.0
+## SavedVariables: optmiserFPSDB
+## IconTexture: Interface\Icons\Trade_Engineering
+## AddonCompartmentFunc: optmiserFPS_OnCompartmentClick
+
+Core\Stats.lua
+Core\Catalog.lua
+Core\Solver.lua
+Core\CVars.lua
+Core\Hardware.lua
+Core\Profiler.lua
+Core\Monitor.lua
+Core\Profiles.lua
+Core\Calibration.lua
+UI\Hud.lua
+UI\Minimap.lua
+UI\Main.lua
+Core\Init.lua
