@@ -9,8 +9,9 @@ function Solver.Noise(refMs)
   return math.max(0.05, refMs * 0.01)
 end
 
-function Solver.Budget(target, context)
-  return 1000 / target * context.share
+function Solver.Budget(target, context, limits)
+  local factor = limits and context.crowded and limits.crowdFactor or 1
+  return 1000 / target * context.share * factor
 end
 
 local function CostOf(model, entry, context)
@@ -30,13 +31,16 @@ function Solver.Predict(model, levels, context)
 end
 
 -- Part du maximum et baisse, cran par cran, le réglage qui rend le plus de temps pour
--- la plus petite perte visuelle. Renvoie les niveaux et vrai si l'objectif est tenu.
-function Solver.Solve(model, target, context)
+-- la plus petite perte visuelle. limits (facultatif) vient de Hardware.Limits.
+-- Renvoie les niveaux et vrai si l'objectif est tenu.
+function Solver.Solve(model, target, context, limits)
   local levels = {}
   for _, entry in ipairs(ns.Catalog) do
-    if model.costs[entry.key] then levels[entry.key] = entry.max end
+    if model.costs[entry.key] then
+      levels[entry.key] = math.min(entry.max, limits and limits.maxLevels[entry.key] or entry.max)
+    end
   end
-  local budget = Solver.Budget(target, context)
+  local budget = Solver.Budget(target, context, limits)
   local noise = Solver.Noise(model.refMs)
   while Solver.Predict(model, levels, context) > budget do
     local best, bestScore

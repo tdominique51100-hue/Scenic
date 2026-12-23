@@ -142,9 +142,9 @@ end)
 test("profil raid : reporté après le combat, retouche manuelle respectée", function()
   local ns = start({ gpu = 22 })
   calibrate(ns) ns.Profiles.Activate()
-  W.cvars.graphicsssao = "1" W.Fire("ZONE_CHANGED_NEW_AREA") eq(W.cvars.graphicsssao, "1")
+  W.cvars.graphicsssao = "1" W.Fire("ZONE_CHANGED_NEW_AREA") W.Run(3) eq(W.cvars.graphicsssao, "1")
   W.combat, W.instance, W.combatWrites = true, "raid", 0
-  W.Fire("PLAYER_ENTERING_WORLD") eq(ns.db.appliedContext, "world") eq(W.combatWrites, 0)
+  W.Fire("PLAYER_ENTERING_WORLD") W.Run(3) eq(ns.db.appliedContext, "world") eq(W.combatWrites, 0)
   W.combat = false W.Fire("PLAYER_REGEN_ENABLED") eq(ns.db.appliedContext, "raid")
   eq(W.cvars.raidgraphicsshadowquality, tostring(ns.db.result.profiles.raid.levels.graphicsShadowQuality))
 end)
@@ -185,7 +185,8 @@ end)
 
 test("données sauvegardées abîmées ou anciennes", function()
   for _, db in ipairs({ "x", {}, { result = 3, active = true, options = 1, freezes = false },
-    { result = { profiles = { world = {} }, target = 60, before = {}, after = {} }, active = true } }) do
+    { result = { model = { refMs = 9, costs = {} }, target = 60, before = {}, after = {} }, active = true },
+    { result = { model = { refMs = 9, costs = { graphicsSSAO = "x" } }, target = 60, before = {}, after = {} }, active = true } }) do
     local ns = start({ db = db })
     eq(ns.db.active, false) eq(ns.db.result, nil) eq(ns.db.target, 60) ns.OpenMain()
   end
@@ -216,6 +217,67 @@ test("commandes", function()
   W.Slash("appliquer") assert(W.Said("Lance d'abord"))
   W.Slash("hud") eq(ns.db.hud.shown, false) W.Slash("minicarte") eq(ns.db.minimap.shown, false)
   W.Slash("calibrer") assert(ns.Calibration.IsRunning()) W.Slash("stop") eq(ns.Calibration.IsRunning(), false)
+end)
+
+local function pc(o)
+  local p = { cpu = "Test CPU", cores = 8, threads = 16, ramGB = 32, ramModules = 2, ramRated = 6000, ramActual = 6000 }
+  for k, v in pairs(o or {}) do p[k] = v end
+  return p
+end
+local function go(map) W.map = map W.Fire("ZONE_CHANGED_NEW_AREA") W.Run(3) end
+
+test("capitale : entrée, quartier, sortie, taxi", function()
+  local ns = start({ gpu = 22 })
+  calibrate(ns) ns.Profiles.Activate() eq(ns.db.appliedContext, "world")
+  go(85) eq(ns.db.appliedContext, "city")
+  eq(W.cvars.graphicsshadowquality, tostring(ns.db.result.profiles.city.levels.graphicsShadowQuality))
+  go(86) eq(ns.db.appliedContext, "city") go(1) eq(ns.db.appliedContext, "world")
+  W.taxi = true go(2393) eq(ns.db.appliedContext, "world")
+  W.taxi = false W.Fire("PLAYER_CONTROL_GAINED") W.Run(3) eq(ns.db.appliedContext, "city")
+end)
+
+test("capitale : /ofps capitale ajoute et retire une zone", function()
+  local ns = start({ gpu = 22 })
+  calibrate(ns) ns.Profiles.Activate()
+  W.Slash("capitale") eq(ns.db.appliedContext, "city") W.Slash("capitale") eq(ns.db.appliedContext, "world")
+  go(86) W.Slash("capitale") eq(ns.db.appliedContext, "world") W.Slash("capitale") eq(ns.db.appliedContext, "city")
+  W.map = nil eq(ns.Profiles.CurrentContext(), "world") W.Slash("capitale")
+end)
+
+test("PC relevé : limites et conseils", function()
+  W.pc = pc() local ns = start()
+  eq(ns.Hardware.Limits().crowdFactor, 1) eq(#ns.Hardware.Advice(), 0)
+  W.pc = pc({ cores = 4, ramGB = 8, ramModules = 1, ramActual = 4800 }) ns = start()
+  assert(ns.Hardware.Limits().crowdFactor < 0.9) eq(ns.Hardware.Limits().maxLevels.graphicsViewDistance, 5)
+  eq(#ns.Hardware.Advice(), 3)
+  W.pc = pc({ ramRated = 0, ramActual = 0, ramModules = 0, ramGB = 16, cores = 0 }) ns = start()
+  eq(#ns.Hardware.Advice(), 0) eq(ns.Hardware.Limits().crowdFactor, 1)
+  W.pc = { cpu = "x" } ns = start() eq(ns.Hardware.PC(), nil) ns.OpenMain()
+end)
+
+test("PC juste : plafonds RAM tenus, plus de marge en raid mais pas en monde", function()
+  local ns = start({ gpu = 22 }) local strong = calibrate(ns)
+  W.pc = pc({ cores = 4, ramGB = 8 }) ns = start({ gpu = 22 }) local weak = calibrate(ns)
+  eq(weak.profiles.world.levels.graphicsViewDistance, 5)
+  eq(ns.Solver.Budget(60, ns.ContextById.world, ns.Hardware.Limits()), ns.Solver.Budget(60, ns.ContextById.world))
+  assert(ns.Solver.Budget(60, ns.ContextById.raid, ns.Hardware.Limits()) < ns.Solver.Budget(60, ns.ContextById.raid))
+  eq(strong.profiles.world.levels.graphicsViewDistance, 9) ns.OpenMain()
+end)
+
+test("données de la 1.0.0 : calibrage gardé, profil capitale ajouté", function()
+  local ns = start({ gpu = 22 }) calibrate(ns) ns.Profiles.Activate()
+  local db = ns.db db.result.profiles.city = nil db.cities = nil
+  local cvars = W.Copy(W.cvars)
+  ns = start({ gpu = 22, db = db, cvars = cvars })
+  eq(ns.db.active, true) assert(ns.db.result.profiles.city) W.Run(3) eq(ns.db.appliedContext, "world")
+end)
+
+test("nouveau relevé du PC : profils recalculés au /reload", function()
+  local ns = start({ gpu = 22 }) calibrate(ns) ns.Profiles.Activate()
+  eq(W.cvars.graphicsviewdistance, "9")
+  local db, cvars = ns.db, W.Copy(W.cvars)
+  W.pc = pc({ ramGB = 8 }) start({ gpu = 22, db = db, cvars = cvars }) W.Run(3)
+  eq(W.cvars.graphicsviewdistance, "5")
 end)
 
 local failed = 0

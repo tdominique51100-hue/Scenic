@@ -108,11 +108,11 @@ local function Scenario(quick)
   end
 
   -- Vérification sur le vrai profil, avec correction du modèle tant que l'objectif est manqué.
-  local target, world = ns.db.target, ns.ContextById.world
-  local budget = ns.Solver.Budget(target, world)
+  local target, world, limits = ns.db.target, ns.ContextById.world, ns.Hardware.Limits()
+  local budget = ns.Solver.Budget(target, world, limits)
   local after, previous
   for round = 1, MAX_ROUNDS do
-    local levels = ns.Solver.Solve(model, target, world)
+    local levels = ns.Solver.Solve(model, target, world, limits)
     local same = previous ~= nil
     for key, level in pairs(levels) do
       if not previous or previous[key] ~= level then same = false end

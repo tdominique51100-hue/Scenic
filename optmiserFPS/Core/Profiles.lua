@@ -9,14 +9,15 @@ local INSTANCE_CONTEXT = { party = "dungeon", scenario = "dungeon", raid = "raid
 
 function Profiles.CurrentContext()
   local inside, kind = IsInInstance()
-  return inside and INSTANCE_CONTEXT[kind] or "world"
+  if inside and INSTANCE_CONTEXT[kind] then return INSTANCE_CONTEXT[kind] end
+  return ns.Cities.IsInCity() and "city" or "world"
 end
 
 -- Niveaux de chaque profil pour un modèle et un objectif.
 function Profiles.Build(model, target)
-  local profiles = {}
+  local profiles, limits = {}, ns.Hardware.Limits()
   for _, context in ipairs(ns.Contexts) do
-    local levels, reached = ns.Solver.Solve(model, target, context)
+    local levels, reached = ns.Solver.Solve(model, target, context, limits)
     profiles[context.id] = { levels = levels, reached = reached }
   end
   return profiles
@@ -64,8 +65,21 @@ function Profiles.Update(force)
     if force or pending ~= "force" then pending = force and "force" or "context" end
     return
   end
+  -- Survoler une capitale en taxi ne doit pas changer deux fois de profil.
+  if not force and UnitOnTaxi("player") then return end
   local contextId = ns.db.options.autoSwitch and Profiles.CurrentContext() or "world"
   if force or contextId ~= ns.db.appliedContext then ApplyContext(contextId) end
+end
+
+-- Le jeu met un instant à connaître la nouvelle carte : une seule vérification, un peu plus tard.
+local scheduled
+function Profiles.UpdateSoon()
+  if scheduled then return end
+  scheduled = true
+  C_Timer.After(2, function()
+    scheduled = false
+    Profiles.Update()
+  end)
 end
 
 function Profiles.Activate()

@@ -39,12 +39,17 @@ ns.Fixes = {
 ns.Limiters = { "useMaxFPS", "useMaxFPSBk", "useTargetFPS", "vsync" }
 
 -- share : part du temps d'image visé que la scène calme peut occuper. Le reste absorbe les combats.
+-- crowded : contenu à plusieurs, où un processeur ou une RAM justes demandent plus de marge.
 -- load  : surcoût des réglages dont la charge dépend du nombre de joueurs.
 ns.Contexts = {
   { id = "world",   label = "Monde",  share = 0.92, load = {} },
-  { id = "dungeon", label = "Donjon", share = 0.80, load = { graphicsParticleDensity = 1.5 } },
-  { id = "raid",    label = "Raid",   share = 0.62, load = { graphicsParticleDensity = 3, graphicsShadowQuality = 1.3 } },
-  { id = "pvp",     label = "JcJ",    share = 0.65, load = { graphicsParticleDensity = 2.5, graphicsShadowQuality = 1.3 } },
+  { id = "city",    label = "Capitale", share = 0.75, crowded = true,
+    load = { graphicsParticleDensity = 1.2, graphicsShadowQuality = 1.2 } },
+  { id = "dungeon", label = "Donjon", share = 0.80, crowded = true, load = { graphicsParticleDensity = 1.5 } },
+  { id = "raid",    label = "Raid",   share = 0.62, crowded = true,
+    load = { graphicsParticleDensity = 3, graphicsShadowQuality = 1.3 } },
+  { id = "pvp",     label = "JcJ",    share = 0.65, crowded = true,
+    load = { graphicsParticleDensity = 2.5, graphicsShadowQuality = 1.3 } },
 }
 
 ns.ContextById = {}

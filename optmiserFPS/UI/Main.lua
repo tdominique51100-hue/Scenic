@@ -1,7 +1,7 @@
 -- Fenêtre principale : quatre onglets, reconstruits à partir des données à chaque Refresh.
 local _, ns = ...
 
-local WIDTH, HEIGHT = 620, 480
+local WIDTH, HEIGHT = 620, 560
 local TARGETS = { 60, 75, 90, 120, 144, 165, 240 }
 local BOTTLENECK = {
   gpu = "La carte graphique limite tes FPS : baisser les réglages aide vraiment.",
@@ -113,29 +113,37 @@ end
 
 local function BuildDashboard(page)
   local hardware = Text(page, "GameFontHighlight", 0, 0, WIDTH - 40)
-  Text(page, "GameFontNormal", 0, -72):SetText("Objectif de FPS")
+  Text(page, "GameFontNormal", 0, -152):SetText("Objectif de FPS")
   local buttons = {}
   for index, value in ipairs(TARGETS) do
-    buttons[value] = Button(page, tostring(value), (index - 1) * 62, -90, 58, function() ns.SetTarget(value) end)
+    buttons[value] = Button(page, tostring(value), (index - 1) * 62, -170, 58, function() ns.SetTarget(value) end)
   end
-  local full = Button(page, "Calibrage complet", 0, -128, 180, function()
+  local full = Button(page, "Calibrage complet", 0, -208, 180, function()
     if ns.Calibration.IsRunning() then
       ns.Calibration.Cancel("Calibrage annulé. Tes réglages sont remis.")
     else
       ns.Calibration.Start(false)
     end
   end)
-  local quick = Button(page, "Réglage rapide", 188, -128, 180, function() ns.Calibration.Start(true) end)
-  local status = Text(page, "GameFontNormal", 0, -162, WIDTH - 40)
-  local summary = Text(page, "GameFontHighlight", 0, -186, WIDTH - 40)
+  local quick = Button(page, "Réglage rapide", 188, -208, 180, function() ns.Calibration.Start(true) end)
+  local status = Text(page, "GameFontNormal", 0, -242, WIDTH - 40)
+  local summary = Text(page, "GameFontHighlight", 0, -266, WIDTH - 40)
   summary:SetSpacing(4)
-  local apply = Button(page, "Appliquer", 0, -370, 180, ns.Profiles.Activate)
-  local restore = Button(page, "Restaurer mes réglages", 188, -370, 200, ns.Profiles.Restore)
+  local apply = Button(page, "Appliquer", 0, -450, 180, ns.Profiles.Activate)
+  local restore = Button(page, "Restaurer mes réglages", 188, -450, 200, ns.Profiles.Restore)
 
   return function()
     local info = ns.Hardware.Read()
-    local text = ("Carte graphique : |cffffffff%s|r\nÉcran : %s x %s   API : %s"):format(
+    local text = ("Carte graphique : %s\nÉcran : %s x %s   API : %s"):format(
       ns.Hardware.GpuText(info), tostring(info.width or "?"), tostring(info.height or "?"), info.api or "?")
+    local pc = ns.Hardware.PC()
+    if pc then
+      text = text .. ("\nProcesseur : %s (%d cœurs, %d threads)\nRAM : %d Go, %d barrette(s)   Relevé du %s"):format(
+        pc.cpu, pc.cores, pc.threads, pc.ramGB, pc.ramModules, tostring(pc.date or "?"))
+    else
+      text = text .. "\n|cffaaaaaaProcesseur et RAM : lance Windows\\Lire-mon-PC.bat (dossier de l'addon), puis /reload.|r"
+    end
+    for _, advice in ipairs(ns.Hardware.Advice()) do text = text .. "\n|cffffcc33" .. advice .. "|r" end
     if info.betterGpu then
       text = text .. ("\n|cffff5555Le jeu utilise la puce économe. Choisis « %s » dans les options graphiques.|r")
         :format(info.betterGpu)
@@ -160,8 +168,8 @@ local function BuildDashboard(page)
 end
 
 local function BuildProfiles(page)
-  local columns = { { title = "Réglage (niveau du jeu)", width = 230 } }
-  for _, context in ipairs(ns.Contexts) do columns[#columns + 1] = { title = context.label, width = 75 } end
+  local columns = { { title = "Réglage (niveau du jeu)", width = 180 } }
+  for _, context in ipairs(ns.Contexts) do columns[#columns + 1] = { title = context.label, width = 74 } end
   local fill = Table(page, 0, 210, columns)
   local options = ns.db.options
   local function Option(label, y, key)

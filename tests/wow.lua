@@ -88,6 +88,12 @@ function W.Reset(options)
     GetAddOnInfo = function(i) return W.order[i], W.order[i] end,
     IsAddOnLoaded = function() return true end,
   }
+  W.map, W.taxi, W.timers = 1, false, {}
+  W.maps = { [1] = { name = "Durotar" }, [85] = { name = "Orgrimmar", parentMapID = 1 },
+    [86] = { name = "Gouffre", parentMapID = 85 }, [2393] = { name = "Lune-d'argent", parentMapID = 1 } }
+  C_Map = { GetBestMapForUnit = function() return W.map end, GetMapInfo = function(id) return W.maps[id] end }
+  C_Timer = { After = function(s, fn) W.timers[#W.timers + 1] = { W.now + s, fn } end }
+  UnitOnTaxi = function() return W.taxi end
   CreateFrame = NewFrame
   UIParent, Minimap, GameTooltip = NewFrame("Frame"), NewFrame("Frame"), NewFrame("Frame")
   UISpecialFrames, SlashCmdList = {}, {}
@@ -105,11 +111,13 @@ end
 
 -- Charge l'addon dans l'ordre du .toc, comme le jeu.
 function W.Load()
-  local ns = {}
+  local ns, pc = {}, W.pc
+  W.pc = nil
   for line in io.lines("optmiserFPS/optmiserFPS.toc") do
     line = line:gsub("%s+$", "")
     if line ~= "" and not line:match("^#") then
       assert(loadfile("optmiserFPS/" .. line:gsub("\\", "/")))("optmiserFPS", ns)
+      if line == "Materiel.lua" and pc then ns.PC = pc end
     end
   end
   W.ns = ns
@@ -152,6 +160,9 @@ end
 
 function W.Frame(ms)
   W.now = W.now + ms / 1000
+  for i = #W.timers, 1, -1 do
+    if W.timers[i][1] <= W.now then table.remove(W.timers, i)[2]() end
+  end
   for i = 1, #W.frames do
     local f = W.frames[i]
     if f.shown and f.scripts.OnUpdate then f.scripts.OnUpdate(f, ms / 1000) end

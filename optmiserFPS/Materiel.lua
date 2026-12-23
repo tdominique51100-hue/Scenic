@@ -1,0 +1,3 @@
+-- Rempli par Windows\Lire-mon-PC.bat. Vide tant que le script n'a pas été lancé.
+local _, ns = ...
+ns.PC = nil

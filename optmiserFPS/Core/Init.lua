@@ -4,7 +4,7 @@ local addonName, ns = ...
 local DEFAULTS = {
   version = 1, active = false,
   options = { autoSwitch = true, capForeground = true, capBackground = true },
-  hud = { shown = true }, minimap = { shown = true, angle = 215 }, freezes = {},
+  hud = { shown = true }, minimap = { shown = true, angle = 215 }, freezes = {}, cities = {},
 }
 
 function ns.Print(message)
@@ -45,13 +45,36 @@ end
 
 -- Un résultat abîmé ou d'une ancienne version est écarté plutôt que de bloquer l'addon.
 local function ValidResult(result)
-  if type(result) ~= "table" or type(result.profiles) ~= "table" or type(result.target) ~= "number"
+  if type(result) ~= "table" or type(result.model) ~= "table" or type(result.target) ~= "number"
     or type(result.before) ~= "table" or type(result.after) ~= "table" then return false end
-  for _, context in ipairs(ns.Contexts) do
-    local profile = result.profiles[context.id]
-    if type(profile) ~= "table" or type(profile.levels) ~= "table" then return false end
+  if type(result.before.ms) ~= "number" or type(result.after.ms) ~= "number" then return false end
+  if type(result.model.refMs) ~= "number" or type(result.model.costs) ~= "table" then return false end
+  for _, cost in pairs(result.model.costs) do
+    if type(cost) ~= "number" then return false end
   end
   return true
+end
+
+local function SameProfiles(old, new)
+  if type(old) ~= "table" then return false end
+  for id, profile in pairs(new) do
+    local levels = type(old[id]) == "table" and old[id].levels
+    if type(levels) ~= "table" then return false end
+    for key, level in pairs(profile.levels) do
+      if levels[key] ~= level then return false end
+    end
+  end
+  return true
+end
+
+-- Recalcule les profils depuis les mesures : un nouveau profil ou un nouveau relevé du PC
+-- est pris en compte sans refaire le calibrage.
+local function RebuildProfiles()
+  local result = ns.db.result
+  if not result then return end
+  local profiles = ns.Profiles.Build(result.model, result.target)
+  if not SameProfiles(result.profiles, profiles) then ns.db.appliedContext = nil end
+  result.profiles = profiles
 end
 
 local function LoadDatabase()
@@ -64,6 +87,7 @@ local function LoadDatabase()
     db.target = cap and cap >= 30 and cap <= 500 and math.floor(cap) or 60
   end
   optmiserFPSDB = db
+  RebuildProfiles()
 end
 
 local lastTime
@@ -103,10 +127,11 @@ end
 
 function events.PLAYER_ENTERING_WORLD()
   ns.Monitor.Mute(8)
-  ns.Profiles.Update()
+  ns.Profiles.UpdateSoon()
 end
 
-function events.ZONE_CHANGED_NEW_AREA() ns.Profiles.Update() end
+function events.ZONE_CHANGED_NEW_AREA() ns.Profiles.UpdateSoon() end
+function events.PLAYER_CONTROL_GAINED() ns.Profiles.UpdateSoon() end -- fin d'un trajet en taxi
 
 function events.LOADING_SCREEN_ENABLED()
   ns.Monitor.Mute(600)
@@ -137,6 +162,7 @@ local HELP = {
   "/ofps cible 120 : changer l'objectif de FPS",
   "/ofps appliquer : appliquer les profils",
   "/ofps restaurer : remettre tes réglages d'origine",
+  "/ofps capitale : ajouter ou retirer la zone actuelle des capitales",
   "/ofps hud : afficher ou masquer les FPS",
   "/ofps minicarte : afficher ou masquer le bouton",
   "/ofps stop : arrêter le calibrage",
@@ -149,6 +175,7 @@ local commands = {
   cible = function(argument) ns.SetTarget(argument) end,
   appliquer = function() ns.Profiles.Activate() end,
   restaurer = function() ns.Profiles.Restore() end,
+  capitale = function() ns.Cities.ToggleCurrent() end,
   hud = function() ns.Hud.Toggle() end,
   minicarte = function()
     ns.db.minimap.shown = not ns.db.minimap.shown

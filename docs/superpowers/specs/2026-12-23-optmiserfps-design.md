@@ -21,4 +21,10 @@ table vite périmée et aveugle au processeur.
 - Sauvegarde avant la première application, restauration en un clic.
 - Jamais touchés : textures projetées (zones au sol), densité des sorts, contours, textures, anticrénelage d'image.
 
-**Hors périmètre.** Classic, script externe, désactivation automatique d'addons, réglages du pilote.
+**Ajouts 1.1.0 (demandés).**
+- Script Windows facultatif : écrit processeur et RAM dans `Materiel.lua`. Seuils estimés, non mesurés : 4 cœurs ou
+  moins et barrette unique réduisent le budget des contenus à plusieurs ; moins de 16 Go plafonne les distances et détails.
+- Profil Capitale, reconnu par la carte (parents compris), corrigeable avec `/ofps capitale`, ignoré en taxi.
+- Les profils sont recalculés au chargement depuis les mesures : pas de nouveau calibrage après une mise à jour.
+
+**Hors périmètre.** Classic, désactivation automatique d'addons, réglages du pilote.
