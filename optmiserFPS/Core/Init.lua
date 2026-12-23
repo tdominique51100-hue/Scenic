@@ -131,6 +131,7 @@ function events.PLAYER_ENTERING_WORLD()
 end
 
 function events.ZONE_CHANGED_NEW_AREA() ns.Profiles.UpdateSoon() end
+function events.PLAYER_DIFFICULTY_CHANGED() ns.Profiles.UpdateSoon() end
 function events.PLAYER_CONTROL_GAINED() ns.Profiles.UpdateSoon() end -- fin d'un trajet en taxi
 
 function events.LOADING_SCREEN_ENABLED()

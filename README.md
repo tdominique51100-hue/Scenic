@@ -26,7 +26,7 @@ réglages gourmands en mémoire (moins de 16 Go) et signaler une RAM qui tourne 
 ## Limites
 - Sans le script Windows, WoW ne donne à l'addon ni le processeur ni la RAM.
 - Une capitale absente de la liste s'ajoute sur place avec `/ofps capitale`.
-- Les profils capitale, donjon, raid et JcJ sont calculés avec une marge, pas mesurés en combat.
+- Les profils capitale, gouffre, donjon, raid et JcJ sont calculés avec une marge, pas mesurés en combat.
 - La cause d'un freeze est une estimation. Ceux du disque, du pilote ou de Windows sont signalés, pas supprimés.
 - Si le jeu plante en plein calibrage, vérifie tes options graphiques au retour.
 

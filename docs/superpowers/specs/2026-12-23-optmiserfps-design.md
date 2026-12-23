@@ -27,4 +27,6 @@ table vite périmée et aveugle au processeur.
 - Profil Capitale, reconnu par la carte (parents compris), corrigeable avec `/ofps capitale`, ignoré en taxi.
 - Les profils sont recalculés au chargement depuis les mesures : pas de nouveau calibrage après une mise à jour.
 
+**Ajout 1.2.0 (demandé).** Profil Gouffre, reconnu par la difficulté 208, avec moins de marge qu'un donjon.
+
 **Hors périmètre.** Classic, désactivation automatique d'addons, réglages du pilote.

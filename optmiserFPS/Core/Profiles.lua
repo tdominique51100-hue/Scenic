@@ -7,7 +7,10 @@ local pending -- "context", "force" ou une table de valeurs à remettre après l
 
 local INSTANCE_CONTEXT = { party = "dungeon", scenario = "dungeon", raid = "raid", pvp = "pvp", arena = "pvp" }
 
+local DELVE_DIFFICULTY = 208 -- pour le jeu, un gouffre est un scénario avec sa propre difficulté
+
 function Profiles.CurrentContext()
+  if select(3, GetInstanceInfo()) == DELVE_DIFFICULTY then return "delve" end
   local inside, kind = IsInInstance()
   if inside and INSTANCE_CONTEXT[kind] then return INSTANCE_CONTEXT[kind] end
   return ns.Cities.IsInCity() and "city" or "world"

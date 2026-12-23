@@ -45,6 +45,8 @@ ns.Contexts = {
   { id = "world",   label = "Monde",  share = 0.92, load = {} },
   { id = "city",    label = "Capitale", share = 0.75, crowded = true,
     load = { graphicsParticleDensity = 1.2, graphicsShadowQuality = 1.2 } },
+  -- Un à cinq joueurs, mais des combats plus chargés qu'en extérieur.
+  { id = "delve",   label = "Gouffre", share = 0.85, load = { graphicsParticleDensity = 1.3 } },
   { id = "dungeon", label = "Donjon", share = 0.80, crowded = true, load = { graphicsParticleDensity = 1.5 } },
   { id = "raid",    label = "Raid",   share = 0.62, crowded = true,
     load = { graphicsParticleDensity = 3, graphicsShadowQuality = 1.3 } },

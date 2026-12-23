@@ -1,7 +1,7 @@
 ## Interface: 120105
 ## Title: optmiser|cff33ff99FPS|r
 ## Notes: Mesure ton PC en jeu, choisit les meilleurs réglages graphiques et explique les freezes.
-## Version: 1.1.0
+## Version: 1.2.0
 ## SavedVariables: optmiserFPSDB
 ## IconTexture: Interface\Icons\Trade_Engineering
 ## AddonCompartmentFunc: optmiserFPS_OnCompartmentClick

@@ -104,6 +104,8 @@ function W.Reset(options)
   GetTimePreciseSec = GetTime
   InCombatLockdown = function() return W.combat end
   IsInInstance = function() return W.instance ~= "none", W.instance end
+  W.difficulty = 0
+  GetInstanceInfo = function() return "Test", W.instance, W.difficulty end
   date, time, tinsert = os.date, os.time, table.insert
   wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
   print = function(m) W.output[#W.output + 1] = m end

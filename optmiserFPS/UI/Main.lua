@@ -1,7 +1,7 @@
 -- Fenêtre principale : quatre onglets, reconstruits à partir des données à chaque Refresh.
 local _, ns = ...
 
-local WIDTH, HEIGHT = 620, 560
+local WIDTH, HEIGHT = 700, 560
 local TARGETS = { 60, 75, 90, 120, 144, 165, 240 }
 local BOTTLENECK = {
   gpu = "La carte graphique limite tes FPS : baisser les réglages aide vraiment.",

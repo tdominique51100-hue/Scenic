@@ -4,7 +4,7 @@ files["optmiserFPS"] = {
   globals = { "optmiserFPSDB", "optmiserFPS_OnCompartmentClick", "SlashCmdList", "SLASH_OPTMISERFPS1", "SLASH_OPTMISERFPS2" },
   read_globals = {
     "C_CVar", "C_VideoOptions", "C_AddOnProfiler", "C_AddOns", "C_Map", "C_Timer", "UnitOnTaxi", "Enum", "CreateFrame", "UIParent", "UISpecialFrames",
-    "Minimap", "GameTooltip", "GetCursorPosition", "GetNetStats", "GetPhysicalScreenSize", "GetTime",
+    "Minimap", "GameTooltip", "GetCursorPosition", "GetInstanceInfo", "GetNetStats", "GetPhysicalScreenSize", "GetTime",
     "GetTimePreciseSec", "InCombatLockdown", "IsInInstance", "date", "time", "tinsert", "wipe",
   },
 }

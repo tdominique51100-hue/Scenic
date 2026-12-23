@@ -236,6 +236,15 @@ test("capitale : entrée, quartier, sortie, taxi", function()
   W.taxi = false W.Fire("PLAYER_CONTROL_GAINED") W.Run(3) eq(ns.db.appliedContext, "city")
 end)
 
+test("gouffre : reconnu, distinct du scénario, difficulté connue en retard", function()
+  local ns = start({ gpu = 22 })
+  calibrate(ns) ns.Profiles.Activate()
+  W.instance, W.difficulty = "scenario", 0 W.Fire("PLAYER_ENTERING_WORLD") W.Run(3) eq(ns.db.appliedContext, "dungeon")
+  W.difficulty = 208 W.Fire("PLAYER_DIFFICULTY_CHANGED") W.Run(3) eq(ns.db.appliedContext, "delve")
+  eq(W.cvars.graphicsshadowquality, tostring(ns.db.result.profiles.delve.levels.graphicsShadowQuality))
+  W.instance, W.difficulty = "none", 0 W.Fire("PLAYER_ENTERING_WORLD") W.Run(3) eq(ns.db.appliedContext, "world")
+end)
+
 test("capitale : /ofps capitale ajoute et retire une zone", function()
   local ns = start({ gpu = 22 })
   calibrate(ns) ns.Profiles.Activate()
@@ -264,12 +273,12 @@ test("PC juste : plafonds RAM tenus, plus de marge en raid mais pas en monde", f
   eq(strong.profiles.world.levels.graphicsViewDistance, 9) ns.OpenMain()
 end)
 
-test("données de la 1.0.0 : calibrage gardé, profil capitale ajouté", function()
+test("anciennes données : calibrage gardé, nouveaux profils ajoutés", function()
   local ns = start({ gpu = 22 }) calibrate(ns) ns.Profiles.Activate()
-  local db = ns.db db.result.profiles.city = nil db.cities = nil
+  local db = ns.db db.result.profiles.city = nil db.result.profiles.delve = nil db.cities = nil
   local cvars = W.Copy(W.cvars)
   ns = start({ gpu = 22, db = db, cvars = cvars })
-  eq(ns.db.active, true) assert(ns.db.result.profiles.city) W.Run(3) eq(ns.db.appliedContext, "world")
+  eq(ns.db.active, true) assert(ns.db.result.profiles.city and ns.db.result.profiles.delve) W.Run(3) eq(ns.db.appliedContext, "world")
 end)
 
 test("nouveau relevé du PC : profils recalculés au /reload", function()
