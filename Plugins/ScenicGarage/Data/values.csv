@@ -1,0 +1,16 @@
+id,value,unit,source
+piston_diam_mm,54,mm,MR370 30A-8
+disque_diam_mm,280,mm,MR370 30A-8
+disque_epaisseur_mm,24,mm,MR370 30A-8
+disque_epaisseur_min_mm,21.8,mm,MR370 30A-8
+plaquette_epaisseur_mm,18,mm,MR370 30A-8
+plaquette_epaisseur_min_mm,6,mm,MR370 30A-8
+roue_diam_mm,634.5,mm,MR370 35A-1
+roue_largeur_mm,195,mm,MR370 35A-1
+roue_entraxe_vis_mm,100,mm,MR370 35A-5
+rayon_efficace_mm,115,mm,estimée
+pression_max_bar,80,bar,estimée
+frottement_neuf,0.40,-,estimée
+masse_kg,1500,kg,estimée
+duree_plaquette_MJ,600,MJ,estimée
+duree_disque_metal_MJ,60,MJ,estimée

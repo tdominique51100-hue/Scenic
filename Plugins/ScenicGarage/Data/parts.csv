@@ -1,0 +1,7 @@
+id,nameFr,blockedBy,requires,needsLift
+roue,Roue,,,1
+etrier,Étrier,roue,support,1
+plaquette_int,Plaquette intérieure,roue|etrier,support,1
+plaquette_ext,Plaquette extérieure,roue|etrier,support,1
+support,Support d'étrier,roue|etrier|plaquette_int|plaquette_ext,,1
+disque,Disque de frein,roue|support,,1

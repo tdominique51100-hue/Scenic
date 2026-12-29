@@ -1,0 +1,11 @@
+id,partId,torqueNm,turnsWheel,source
+roue_1,roue,130,1,MR370 30A-11
+roue_2,roue,130,1,MR370 30A-11
+roue_3,roue,130,1,MR370 30A-11
+roue_4,roue,130,1,MR370 30A-11
+etrier_1,etrier,32,0,MR370 30A-7
+etrier_2,etrier,32,0,MR370 30A-7
+support_1,support,105,0,MR370 30A-7
+support_2,support,105,0,MR370 30A-7
+disque_1,disque,15,0,MR370 30A-7
+disque_2,disque,15,0,MR370 30A-7
