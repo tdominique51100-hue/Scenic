@@ -15,7 +15,8 @@
 ## Global Constraints
 
 - `ScenicCore` : aucun include Unreal, aucune exception, espace de noms `Scenic`, classes et fonctions exportées par `SCENICCORE_API` (défini vide s'il ne l'est pas).
-- Chaque valeur porte une source : `RTA p.<n>` ou `estimée`. Sans RTA reçue, tout est `estimée`.
+- Chaque valeur porte une source : `MR370 <page>` (pagination du manuel, ex. `MR370 30A-8`) ou `estimée`.
+- Version de référence, à confirmer par le propriétaire : Scénic II châssis standard, 1.5 dCi (K9K), 195/65 R15, roues à 4 vis.
 - La RTA n'est jamais déposée dans le dépôt.
 - Toute pièce retirée doit pouvoir être remontée.
 - Textes destinés au joueur en français.
@@ -63,11 +64,11 @@ Les arguments sont le contenu des fichiers. Listes internes séparées par `|`.
 
 `parts.csv` : `roue` (needsLift) ; `etrier` (blockedBy roue, requires support) ; `plaquette_int`, `plaquette_ext` (blockedBy roue|etrier, requires support) ; `support` (blockedBy roue|etrier|plaquette_int|plaquette_ext) ; `disque` (blockedBy roue|support).
 
-`bolts.csv`, toutes `estimée` : `roue_1..5` 110 Nm turnsWheel ; `etrier_1..2` 30 Nm ; `support_1..2` 105 Nm ; `disque_1..2` 15 Nm.
+`bolts.csv` : `roue_1..4` 130 Nm turnsWheel (`MR370 30A-11`) ; `etrier_1..2` (vis de colonnettes) 32 Nm, `support_1..2` 105 Nm, `disque_1..2` 15 Nm (`MR370 30A-7`). Les moteurs M9R ont 5 vis de roue à 110 Nm (`MR370 35A-11`) : non traité ici.
 
-`values.csv` (`id,value,unit,source`), toutes `estimée` : `piston_diam_mm` 57 ; `rayon_efficace_mm` 115 ; `pression_max_bar` 80 ; `frottement_neuf` 0.40 ; `rayon_roue_mm` 310 ; `masse_kg` 1500 ; `disque_diam_mm` 280 ; `disque_epaisseur_mm` 24 ; `roue_diam_mm` 620 ; `roue_largeur_mm` 205 ; `duree_plaquette_MJ` 600 ; `duree_disque_metal_MJ` 60.
+`values.csv` (`id,value,unit,source`). `MR370 30A-8` : `piston_diam_mm` 54 ; `disque_diam_mm` 280 ; `disque_epaisseur_mm` 24 ; `disque_epaisseur_min_mm` 21.8 ; `plaquette_epaisseur_mm` 18 ; `plaquette_epaisseur_min_mm` 6 (support compris). `MR370 35A-1` (pneu 195/65 R15) : `roue_diam_mm` 634.5 ; `roue_largeur_mm` 195. `MR370 35A-5` : `roue_entraxe_vis_mm` 100. `estimée` : `rayon_efficace_mm` 115 ; `pression_max_bar` 80 ; `frottement_neuf` 0.40 ; `masse_kg` 1500 ; `duree_plaquette_MJ` 600 ; `duree_disque_metal_MJ` 60.
 
-- [ ] Écrire `test_data.cpp` : les CSV réels donnent 6 pièces, 11 vis, `values["piston_diam_mm"]==57` ; la même table avec BOM, `;` et `0,40` donne 0.40 ; une source vide, une valeur non numérique, un `blockedBy` ou un `partId` inconnu renvoient `false` avec le numéro de ligne dans `error`.
+- [ ] Écrire `test_data.cpp` : les CSV réels donnent 6 pièces, 10 vis, `values["piston_diam_mm"]==54` ; la même table avec BOM, `;` et `0,40` donne 0.40 ; une source vide, une valeur non numérique, un `blockedBy` ou un `partId` inconnu renvoient `false` avec le numéro de ligne dans `error`.
 - [ ] Lancer CORE : échec de compilation (`LoadData` absent).
 - [ ] Implémenter. Séparateur choisi d'après la ligne d'en-tête ; nombres lus sans dépendre de la langue du système.
 - [ ] Lancer CORE : vert. Commit `Ajoute les données des pièces avant`.
@@ -101,9 +102,9 @@ public:
   const Data& GetData() const;
 };
 ```
-Règles : identifiant inconnu = `Result` en échec. Un seul cric. `Lift` refusé si `|vitesse| > 0.1`, accepté sans roue. `Lower` exige la roue et au moins une vis non cassée. `CanDrive` : rien de levé et deux roues montées. Une vis `turnsWheel` levée ne se manœuvre ni depuis, ni vers plus de 20 % du nominal. Au-delà de 150 % : cassée, 0 Nm, `ok=false`. Couple négatif ou non fini refusé. `Install` refuse si une pièce de `blockedBy` est montée ou une de `requires_` absente ; les vis restent à poser.
+Règles : identifiant inconnu = `Result` en échec. Un seul cric. `Lift` refusé si `|vitesse| > 0.1`, accepté sans roue. `Lower` exige la roue et au moins une vis non cassée. `CanDrive` : rien de levé et deux roues montées. Une vis `turnsWheel` levée ne se manœuvre ni depuis, ni vers plus de 30 % du nominal (le manuel préserre à 30 Nm roue pendante, `MR370 35A-11`). Au-delà de 150 % : cassée, 0 Nm, `ok=false`. Couple négatif ou non fini refusé. `Install` refuse si une pièce de `blockedBy` est montée ou une de `requires_` absente ; les vis restent à poser.
 
-- [ ] Écrire les tests : démontage puis remontage complet de chaque côté ; roue au sol refusée ; roue encore vissée refusée ; étrier avec roue montée refusé et message contenant `Retirer d'abord : Roue` ; disque sous support refusé ; vis de roue à 110 Nm en l'air refusée ; approche à 22 Nm en l'air acceptée, puis 110 au sol ; 166 Nm casse la vis, qui se remplace ; `Lower` refusé sans roue et avec roue sans vis ; `Lift` refusé à 1 m/s, accepté après `LoseWheel` ; `CanDrive` faux dans ces cas. Un parcours aléatoire à graine fixe de 10 000 actions, après quoi un remontage complet réussit toujours.
+- [ ] Écrire les tests : démontage puis remontage complet de chaque côté ; roue au sol refusée ; roue encore vissée refusée ; étrier avec roue montée refusé et message contenant `Retirer d'abord : Roue` ; disque sous support refusé ; vis de roue à 130 Nm en l'air refusée ; approche à 30 Nm en l'air acceptée, puis 130 au sol ; 196 Nm casse la vis, qui se remplace ; `Lower` refusé sans roue et avec roue sans vis ; `Lift` refusé à 1 m/s, accepté après `LoseWheel` ; `CanDrive` faux dans ces cas. Un parcours aléatoire à graine fixe de 10 000 actions, après quoi un remontage complet réussit toujours.
 - [ ] Lancer CORE : échec de compilation.
 - [ ] Implémenter, lancer CORE : vert. Commit `Ajoute le démontage, les vis et le cric`.
 
@@ -120,7 +121,7 @@ WheelHold DriveWheel(Assembly&, Side, double meters);   // desserre, appelle Los
 ```
 Part d'une vis = couple / nominal, 0 si absente ou cassée. Toutes < 10 % : `Lost`. Sinon selon la moyenne : < 40 % `Vibrating`, < 80 % `Loosening`, sinon `Ok`. Chaque vis présente sous 80 % perd 10 points de nominal par km, 30 si la roue vibre.
 
-- [ ] Écrire les tests : 80 % et 120 % tiennent 100 km sans changement ; 79 % passe par `Loosening`, `Vibrating`, puis `Lost` en moins de 10 km, pas à pas de 1 m ; quatre vis sur cinq à 100 % donnent `Ok` ; roue perdue : `Part(...).where==Off`.
+- [ ] Écrire les tests : 80 % et 120 % tiennent 100 km sans changement ; 79 % passe par `Loosening`, `Vibrating`, puis `Lost` en moins de 10 km, pas à pas de 1 m ; trois vis sur quatre à 100 % donnent `Loosening` (moyenne 75 %), inchangé après 100 km ; roue perdue : `Part(...).where==Off`.
 - [ ] Lancer CORE (échec), implémenter, relancer (vert). Commit `Ajoute la tenue de la roue`.
 
 ### Tâche 4 : freinage
@@ -138,7 +139,7 @@ bool IsSquealing(const Assembly&, Side);  // une plaquette à 90 % ou plus
 ```
 Couple = 2 × frottement × pression × surface × rayon efficace. Facteur d'usure (plaquette la plus usée) : 1 jusqu'à 70 %, linéaire jusqu'à 0,7 à 100 % exclu, 0,45 au métal. Facteur de chaleur : 1 jusqu'à 350 °C, linéaire jusqu'à 0,5 à 650 °C. Énergie du pas = couple × |ω| × dt. Elle use chaque plaquette de énergie / `duree_plaquette_MJ`, et le disque de énergie / `duree_disque_metal_MJ` seulement au métal. Capacité thermique 3000 J/K ; refroidissement exponentiel vers 20 °C, constante 120 s ; température bornée à [20, 900].
 
-- [ ] Écrire les tests : pièces neuves, pédale 1 : 1878 Nm à 1 % près ; pédale bornée à [0, 1] ; 0 Nm si l'une des 5 pièces manque, l'autre côté inchangé ; distance d'arrêt depuis 25 m/s (deux roues avant, 3500 N à l'arrière, force totale plafonnée à 13 200 N, masse 1500 kg) au moins 1,3 fois plus longue au métal que neuf ; usure du disque nulle à 50 %, positive au métal ; `dt=0` ne change rien ; `dt=1` à ω=100 reste fini et borné ; crissement à 90 %, pas à 89 %.
+- [ ] Écrire les tests : pièces neuves, pédale 1 : 1686 Nm à 1 % près ; pédale bornée à [0, 1] ; 0 Nm si l'une des 5 pièces manque, l'autre côté inchangé ; distance d'arrêt depuis 25 m/s (deux roues avant, 3500 N à l'arrière, force totale plafonnée à 13 200 N, masse 1500 kg, rayon de roue 317 mm) au moins 1,3 fois plus longue au métal que neuf ; usure du disque nulle à 50 %, positive au métal ; `dt=0` ne change rien ; `dt=1` à ω=100 reste fini et borné ; crissement à 90 %, pas à 89 %.
 - [ ] Lancer CORE (échec), implémenter, relancer (vert). Commit `Ajoute le freinage, l'usure et la chaleur`.
 
 ### Tâche 5 : sauvegarde

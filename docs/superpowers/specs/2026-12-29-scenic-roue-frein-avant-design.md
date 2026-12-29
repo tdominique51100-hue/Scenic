@@ -62,7 +62,8 @@ Viser une pièce affiche son nom, son état et, si elle est bloquée, pourquoi
 | Support d'étrier | 2 vis | plaquettes retirées |
 | Disque | vis de maintien | support retiré |
 
-Ordre, nombre de vis, cotes et couples seront vérifiés dans la RTA.
+Ordre, vis et couples vérifiés dans le manuel d'atelier Renault MR 370 (chapitres 30A,
+31A, 35A). Les masses n'y figurent pas : estimées.
 Outils : cric, clé, clé dynamométrique.
 
 ## Règles
@@ -115,5 +116,6 @@ Les seuils ci-dessus sont des choix de jeu, réglables.
 
 ## Informations attendues
 
-- Phase, année et moteur de la Scenic ; RTA correspondante.
+- RTA reçue : MR 370, Scénic II, tous moteurs. Moteur à confirmer ; par défaut 1.5 dCi
+  (K9K), châssis standard, roues à 4 vis.
 - Version d'Unreal ; projet FPS existant ou neuf.
