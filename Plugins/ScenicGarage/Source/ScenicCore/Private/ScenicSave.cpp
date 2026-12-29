@@ -144,6 +144,9 @@ bool Load(const std::string& text, Assembly& assembly, BrakeState& avg, BrakeSta
         }
         from = to + 1;
     }
+    for (Side side : {Side::AVG, Side::AVD}) // une pièce retirée n'a pas de vis, même ajoutée au jeu depuis
+        for (const BoltDef& b : a.GetData().bolts)
+            if (a.Part(side, b.partId).where == Where::Off) a.Bolt(side, b.id) = {false, false, 0};
     assembly = a;
     avg = l;
     avd = r;

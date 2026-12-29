@@ -163,11 +163,13 @@ void UScenicSpikeComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		}
 		else if (Player->WasInputKeyJustPressed(EKeys::K))
 		{
+			SetWheelLost(false);
 			SetFrontBrakes(0.f, 1.f);
 			StateText = TEXT("Frein avant gauche coupe");
 		}
 		else if (Player->WasInputKeyJustPressed(EKeys::L))
 		{
+			SetWheelLost(false);
 			SetFrontBrakes(WornShare, WornShare);
 			StateText = TEXT("Plaquettes avant au metal");
 		}

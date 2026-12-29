@@ -42,6 +42,11 @@ int main()
     bad(parts, Swap(bolts, "etrier_2", "etrier_1"), values, "ligne 7");
     bad(parts, Swap(bolts, "roue_1,roue,130", "roue_1,roue,0"), values, "ligne 2");
     bad(parts, bolts, Swap(values, "pression_max_bar", "pression"), "pression_max_bar");
+    bad(parts, Swap(bolts, "roue_1,", "roue 1,"), values, "ligne 2");
+    bad(parts, bolts.substr(0, bolts.find("etrier_1")), values, "etrier");
+    bad(parts, Swap(bolts, "roue_1,roue,130,1", "roue_1,roue,130,oui"), values, "ligne 2");
+    CHECK(LoadData(parts, Swap(bolts, "roue_1,roue,130,1", "roue_1,roue,130,VRAI"), values, e, err));
+    CHECK(e.bolts[0].turnsWheel);
     bad("", bolts, values, "");
     return Done();
 }

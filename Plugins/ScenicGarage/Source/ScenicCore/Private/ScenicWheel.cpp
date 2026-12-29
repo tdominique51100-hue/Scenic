@@ -25,7 +25,7 @@ WheelHold GetWheelHold(const Assembly& a, Side side)
     {
         if (def.partId != "roue") continue;
         const BoltState& bolt = a.Bolt(side, def.id);
-        const double share = bolt.present && !bolt.broken ? bolt.torqueNm / def.torqueNm : 0;
+        const double share = bolt.present && !bolt.broken ? std::min(1.0, bolt.torqueNm / def.torqueNm) : 0;
         sum += share;
         best = std::max(best, share);
         ++count;
@@ -40,6 +40,7 @@ WheelHold GetWheelHold(const Assembly& a, Side side)
 WheelHold DriveWheel(Assembly& a, Side side, double meters)
 {
     WheelHold hold = GetWheelHold(a, side);
+    if (!(meters > 0) || a.IsLifted(side)) return hold; // à l'arrêt, une roue desserrée reste en place
     while (meters > 0 && hold != WheelHold::Lost)
     {
         const double step = std::min(meters, kStepMeters);

@@ -4,7 +4,7 @@ But : vérifier qu'Unreal accepte de changer les freins et de perdre une roue en
 pleine conduite. Ce code sera jeté ensuite.
 
 La partie Unreal n'a pas pu être compilée pendant son écriture : une erreur de
-compilation est possible. Dans ce cas, copier les premières lignes en rouge.
+compilation est possible. Voir « Si ça ne compile pas » plus bas.
 
 ## Préparer
 
@@ -20,6 +20,16 @@ Les noms de menus peuvent varier un peu selon la version d'Unreal.
    En haut à gauche : **Ajouter**, chercher `Scenic Spike`, puis **Compiler** et
    **Enregistrer**.
 6. Lancer avec **Jouer**.
+
+## Si ça ne compile pas
+
+Unreal affiche seulement un message général. Pour voir la vraie erreur :
+
+1. Fermer Unreal. Clic droit sur le fichier `.uproject`, puis
+   **Generate Visual Studio project files**.
+2. Ouvrir le fichier `.sln` créé et choisir **Development Editor**.
+3. Menu **Générer**, puis **Générer la solution**.
+4. Copier les premières lignes contenant `error` de la fenêtre **Sortie**.
 
 ## Touches
 

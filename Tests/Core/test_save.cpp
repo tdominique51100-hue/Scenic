@@ -48,8 +48,10 @@ int main()
 
     // Un ensemble ajouté plus tard au jeu ne doit pas invalider une ancienne sauvegarde.
     Data more = d; PartDef p; p.id = "amortisseur"; more.parts.push_back(p);
+    BoltDef fifth = d.bolts[0]; fifth.id = "roue_5"; more.bolts.push_back(fifth);
     Assembly c(more);
     CHECK(Load(text, c, bl, br, err));
     CHECK(c.Part(Side::AVG, "amortisseur").where == Where::Mounted && c.Part(Side::AVG, "disque").wear == 0.37);
+    CHECK(!c.Bolt(Side::AVD, "roue_5").present && c.Bolt(Side::AVG, "roue_5").present); // roue AVD retirée
     return Done();
 }

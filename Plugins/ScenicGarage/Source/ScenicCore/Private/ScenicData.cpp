@@ -86,11 +86,19 @@ namespace
             }
             if (cells.size() != header.size()) return Fail(error, file, line, "nombre de colonnes incorrect");
             if (cells[0].empty()) return Fail(error, file, line, "identifiant vide");
+            if (cells[0].find(' ') != std::string::npos) return Fail(error, file, line, "espace interdit : " + cells[0]);
             for (const Row& r : rows)
                 if (r.cells[0] == cells[0]) return Fail(error, file, line, "identifiant en double : " + cells[0]);
             rows.push_back({line, cells});
         }
         return true;
+    }
+
+    // Excel remplace parfois 1 et 0 par VRAI et FAUX.
+    bool Flag(const std::string& s, bool& out)
+    {
+        out = s == "1" || s == "VRAI" || s == "TRUE";
+        return out || s.empty() || s == "0" || s == "FAUX" || s == "FALSE";
     }
 
     // Lecture maison : strtod dépend de la langue du système. Accepte point ou virgule.
@@ -134,7 +142,7 @@ bool LoadData(const std::string& partsCsv, const std::string& boltsCsv, const st
         p.nameFr = r.cells[1];
         p.blockedBy = List(r.cells[2]);
         p.requires_ = List(r.cells[3]);
-        p.needsLift = r.cells[4] == "1";
+        if (!Flag(r.cells[4], p.needsLift)) return Fail(error, "parts.csv", r.line, "0 ou 1 attendu : " + r.cells[4]);
         for (const auto* list : {&p.blockedBy, &p.requires_})
             for (const std::string& other : *list)
                 if (!ids.count(other) || other == p.id) return Fail(error, "parts.csv", r.line, "pièce inconnue : " + other);
@@ -145,7 +153,7 @@ bool LoadData(const std::string& partsCsv, const std::string& boltsCsv, const st
         BoltDef b;
         b.id = r.cells[0];
         b.partId = r.cells[1];
-        b.turnsWheel = r.cells[3] == "1";
+        if (!Flag(r.cells[3], b.turnsWheel)) return Fail(error, "bolts.csv", r.line, "0 ou 1 attendu : " + r.cells[3]);
         b.source = r.cells[4];
         if (!ids.count(b.partId)) return Fail(error, "bolts.csv", r.line, "pièce inconnue : " + b.partId);
         if (!PositiveNumber(r.cells[2], b.torqueNm)) return Fail(error, "bolts.csv", r.line, "couple invalide : " + r.cells[2]);
@@ -161,6 +169,12 @@ bool LoadData(const std::string& partsCsv, const std::string& boltsCsv, const st
     // Ce dont les règles ont besoin : mieux vaut le dire ici que planter en jeu.
     for (const char* id : {"roue", "etrier", "plaquette_int", "plaquette_ext", "support", "disque"})
         if (!ids.count(id)) { error = std::string("parts.csv : pièce manquante : ") + id; return false; }
+    for (const char* id : {"roue", "etrier", "support"})
+        if (std::none_of(d.bolts.begin(), d.bolts.end(), [&](const BoltDef& b) { return b.partId == id; }))
+        {
+            error = std::string("bolts.csv : aucune vis pour : ") + id;
+            return false;
+        }
     for (const char* id : {"piston_diam_mm", "rayon_efficace_mm", "pression_max_bar", "frottement_neuf",
                            "duree_plaquette_MJ", "duree_disque_metal_MJ"})
         if (!d.values.count(id)) { error = std::string("values.csv : valeur manquante : ") + id; return false; }
