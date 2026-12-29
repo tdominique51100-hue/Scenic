@@ -4,7 +4,9 @@
 #include <string>
 #include <vector>
 
-#ifndef SCENICCORE_API
+#ifdef SCENICCORE_API
+#include "HAL/Platform.h" // compilé par Unreal : définit DLLEXPORT et DLLIMPORT
+#else
 #define SCENICCORE_API
 #endif
 
