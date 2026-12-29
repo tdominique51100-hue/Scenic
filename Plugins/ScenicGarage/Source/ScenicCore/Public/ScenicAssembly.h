@@ -3,6 +3,7 @@
 #include "ScenicData.h"
 
 #include <array>
+#include <optional>
 
 namespace Scenic
 {
@@ -46,6 +47,8 @@ namespace Scenic
 
         bool IsLifted(Side side) const;
         bool CanDrive() const;
+        std::optional<Side> Lifted() const;
+        void RestoreLifted(std::optional<Side> side); // réservé à la sauvegarde
 
         // Un identifiant inconnu donne un état neutre, sans effet sur la voiture.
         const PartState& Part(Side side, const std::string& id) const;
@@ -72,8 +75,7 @@ namespace Scenic
 
         Data data;
         std::array<Corner, 2> corners;
-        bool lifted = false;
-        Side liftedSide = Side::AVG;
+        std::optional<Side> lifted;
         PartState noPart;
         BoltState noBolt;
     };

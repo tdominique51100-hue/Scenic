@@ -68,7 +68,11 @@ std::string Assembly::Name(const std::string& id) const
     return p ? p->nameFr : id;
 }
 
-bool Assembly::IsLifted(Side side) const { return lifted && liftedSide == side; }
+bool Assembly::IsLifted(Side side) const { return lifted == side; }
+
+std::optional<Side> Assembly::Lifted() const { return lifted; }
+
+void Assembly::RestoreLifted(std::optional<Side> side) { lifted = side; }
 
 bool Assembly::CanDrive() const
 {
@@ -167,23 +171,22 @@ Result Assembly::Lift(Side side, double speedMs)
 {
     if (lifted) return No("Le cric est déjà en place");
     if (!(std::fabs(speedMs) <= kStoppedMs)) return No("Arrêter d'abord la voiture");
-    lifted = true;
-    liftedSide = side;
+    lifted = side;
     return Ok();
 }
 
 Result Assembly::Lower()
 {
     if (!lifted) return No("La voiture n'est pas levée");
-    if (!Mounted(liftedSide, "roue")) return No("Remonter d'abord la roue");
+    if (!Mounted(*lifted, "roue")) return No("Remonter d'abord la roue");
     bool held = false;
     for (const BoltDef& b : data.bolts)
     {
-        const BoltState& s = Bolt(liftedSide, b.id);
+        const BoltState& s = Bolt(*lifted, b.id);
         held = held || (b.partId == "roue" && s.present && !s.broken);
     }
     if (!held) return No("Mettre d'abord au moins une vis à la roue");
-    lifted = false;
+    lifted.reset();
     return Ok();
 }
 
