@@ -1,0 +1,11 @@
+piece,modele,x,y,z,rotation_x_deg
+roue,roue,0.00000,0.00000,0.00000,0
+disque,disque,0.00000,0.00000,0.00000,0
+support,support,0.07543,-0.07900,0.00000,0
+etrier,etrier,0.10372,-0.07900,0.00000,0
+plaquette_int,plaquette,0.11500,-0.04700,0.00000,180
+plaquette_ext,plaquette,0.11500,-0.02300,0.00000,0
+vis_roue_1,vis_roue,0.03536,0.00700,0.03536,0
+vis_roue_2,vis_roue,-0.03536,0.00700,0.03536,0
+vis_roue_3,vis_roue,-0.03536,0.00700,-0.03536,0
+vis_roue_4,vis_roue,0.03536,0.00700,-0.03536,0
