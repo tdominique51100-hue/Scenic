@@ -1,6 +1,6 @@
 # Scenic démontable, étape 1 : roue et frein avant
 
-Statut : à valider.
+Statut : validé le 2026-12-29.
 
 ## Intention
 
@@ -46,7 +46,8 @@ pièces, multijoueur, carrosserie et habitacle soignés (volumes provisoires).
 5. Il dépose les vis d'étrier, l'étrier (qui reste pendu à son flexible), les
    plaquettes, puis le support d'étrier et le disque.
 6. Il monte les pièces neuves, prises sur une étagère, dans l'ordre inverse.
-7. Il serre à la clé dynamométrique, redescend la voiture et l'essaie.
+7. Il approche les vis de roue en l'air, redescend la voiture, finit le serrage au
+   sol à la clé dynamométrique (en l'air, la roue tournerait), puis l'essaie.
 
 Viser une pièce affiche son nom, son état et, si elle est bloquée, pourquoi
 (« Retirer d'abord la roue »).
